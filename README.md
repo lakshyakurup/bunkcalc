@@ -1,70 +1,52 @@
 # BunkCalc
 
-**Zero-backend · local-first attendance & bunk-budget calculator**
+**Academic Telemetry & Attendance Intelligence** — zero-backend, local-first.
 
-Every college student does the mental math: *“If I skip tomorrow, do I drop below 75%?”*  
-BunkCalc answers it instantly.
+Every student does the mental math: *“If I skip Friday, do I drop below 75%?”*  
+BunkCalc turns that into a full monochrome dashboard.
 
 ## Stack
 
-- Next.js 15 (App Router) + TypeScript
-- Tailwind CSS (strict monochrome dark)
-- Pure attendance engine with epsilon guards
-- Zod-ready schema validation path
-- Vercel-first deployment
-
-## Live Demo
-
-After Vercel import: `https://bunkcalc.vercel.app` (or your project URL)
+- Next.js 15 (App Router) + TypeScript + Tailwind
+- Strict monochrome design system (obsidian / zinc / off-white)
+- Pure attendance engine with weightage, aggregation & safety index
+- Zero required environment variables · Vercel-ready
 
 ## Features
 
-- Multi-subject workspace (add / switch)
-- +1 Attended / +1 Bunked
-- Exact skip / recovery math (100% target safe)
-- What-if trajectory simulator
-- Schema-versioned localStorage + JSON export/import with sanitization
-- `/api/health` endpoint
-- Strict CSP + security headers
+- **Executive KPI row** — overall %, safe bunks, at-risk count, projected average
+- **Subject comparison SVG chart** with dashed target threshold
+- **Full CRUD** subjects + Lecture/Lab weight multiplier
+- **+1 Attended / +1 Bunked** + Undo stack
+- **What-if trajectory simulator**
+- **⌘K command palette** (switch subject, quick actions, export, share)
+- **Shareable URL-hash snapshots** (no backend)
+- Schema-versioned localStorage + JSON export/import
+- `/api/health` + strict CSP / security headers
 
-## The Math
+## Math
 
 ```ts
 current = (A / T) * 100
-safeSkips = floor(A / p - T)          // when current ≥ target
-need     = ceil((p*T - A) / (1 - p))  // when current < target
+safeSkips = floor(A / p - T)          // when ≥ target
+need     = ceil((p*T - A) / (1 - p))  // when < target
+weight multiplies both A and T for lab/practical credit
 ```
 
-Guards: `T = 0`, `A > T`, `P = 100` (no division by zero), NaN/Infinity, float epsilon.
-
-## Local Development
+## Local
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000
-npm test             # unit tests (Node test runner)
+npm run dev
+npm test
 npm run typecheck
 npm run build
 ```
 
-## CI
+## Deploy
 
-Every PR / push to `main` runs:
-
-1. `tsc --noEmit`
-2. `npm test`
-3. Security hygiene scan (blocks `dangerouslySetInnerHTML`, `eval`, etc.)
-4. `next build`
-
-## Manual Steps (one-time)
-
-1. Import the repo into **Vercel** → Framework Preset: Next.js → Deploy
-2. (Optional) Set custom domain
-3. Old vanilla files (`index.html`, `math.js`, `test/`) can be deleted after you confirm the Next.js version is live
-
-## Privacy
-
-All student data stays in the browser (`localStorage`). No accounts, no analytics, no required secrets.
+Import `lakshyakurup/bunkcalc` into Vercel → Next.js preset → Deploy.  
+Zero env vars required.
 
 ## License
 
