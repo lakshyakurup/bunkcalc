@@ -1,6 +1,12 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { calcAttendance, simulate } from "./attendance-engine";
+import {
+  calcAttendance,
+  simulate,
+  calcWeightedAttendance,
+  aggregateSubjects,
+  semesterSafetyIndex,
+} from "./attendance-engine";
 
 describe("calcAttendance", () => {
   it("(0,0,75) → empty", () => {
@@ -68,8 +74,42 @@ describe("calcAttendance", () => {
 describe("simulate", () => {
   it("projects correctly", () => {
     const r = simulate(18, 24, 75, 2, 1);
-    // 20 attended / 27 total
     assert.ok(r.current !== null);
     assert.ok(Math.abs((r.current ?? 0) - (20 / 27) * 100) < 0.01);
+  });
+});
+
+describe("calcWeightedAttendance", () => {
+  it("weight 2 doubles credit", () => {
+    const r = calcWeightedAttendance(9, 12, 75, 2);
+    // equivalent to 18/24
+    assert.ok(Math.abs((r.current ?? 0) - 75) < 0.01);
+    assert.equal(r.status, "ok");
+  });
+});
+
+describe("aggregateSubjects", () => {
+  it("computes overall and at-risk", () => {
+    const agg = aggregateSubjects([
+      { attended: 18, total: 24, target: 75 },
+      { attended: 10, total: 20, target: 75 },
+    ]);
+    assert.ok(agg.overall > 0);
+    assert.equal(agg.atRisk, 1);
+    assert.ok(agg.totalSafeBunks >= 0);
+  });
+});
+
+describe("semesterSafetyIndex", () => {
+  it("returns 0–100", () => {
+    const idx = semesterSafetyIndex([
+      { attended: 18, total: 24, target: 75 },
+      { attended: 19, total: 24, target: 75 },
+    ]);
+    assert.ok(idx >= 0 && idx <= 100);
+  });
+
+  it("empty subjects → 100", () => {
+    assert.equal(semesterSafetyIndex([]), 100);
   });
 });
