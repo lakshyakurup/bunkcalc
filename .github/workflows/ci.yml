@@ -7,12 +7,33 @@ on:
     branches: [main]
 
 jobs:
-  test:
+  quality:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Run unit tests
-        run: node --test test/math.test.js
+          cache: "npm"
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Security / hygiene scan
+        run: |
+          echo "Scanning for dangerous patterns..."
+          if grep -r --include="*.{ts,tsx,js,jsx}" -E "dangerouslySetInnerHTML|eval\(|new Function|innerHTML\s*=" src/; then
+            echo "Blocked pattern found"
+            exit 1
+          fi
+          echo "Clean"
+
+      - name: Build
+        run: npm run build
