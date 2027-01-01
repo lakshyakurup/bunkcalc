@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { calcAttendance, simulate } from "./attendance-engine.ts";
+import { calcAttendance, simulate } from "./attendance-engine";
 
 describe("calcAttendance", () => {
   it("(0,0,75) → empty", () => {
