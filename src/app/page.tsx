@@ -235,7 +235,7 @@ export default function Home() {
 
   if (!hydrated) {
     return (
-      <div className="min-h-screen ambient flex items-center justify-center text-white/40 text-sm tracking-wide">
+      <div className="min-h-screen ambient flex items-center justify-center text-zinc-400 text-sm tracking-wide">
         Loading…
       </div>
     );
@@ -301,28 +301,28 @@ export default function Home() {
     <div className="min-h-screen ambient">
       {/* Floating pill nav */}
       <div className="sticky top-0 z-40 flex justify-center pt-4 px-4">
-        <nav className="frost-strong rounded-full px-2 py-1.5 flex items-center gap-1 shadow-[0_8px_40px_rgba(0,0,0,0.45)]">
-          <span className="px-3 text-[13px] font-semibold tracking-tight">BunkCalc</span>
-          <div className="h-4 w-px bg-white/10" />
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] text-[11px]">
-            <span className="text-white/40">Safety</span>
-            <span className="font-medium tabular-nums tracking-tight">{safety}</span>
+        <nav className="frost-strong rounded-full px-2 py-1.5 flex items-center gap-1">
+          <span className="px-3 text-[13px] font-semibold tracking-tight text-zinc-950">BunkCalc</span>
+          <div className="h-4 w-px bg-zinc-200" />
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-100 text-[11px]">
+            <span className="text-zinc-500">Safety</span>
+            <span className="font-medium tabular-nums tracking-tight text-zinc-950">{safety}</span>
           </div>
           <button
             onClick={() => setPaletteOpen(true)}
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] text-white/50 hover:bg-white/[0.06] transition"
+            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] text-zinc-500 hover:bg-zinc-100 transition"
           >
-            <span className="font-medium text-white/70">⌘K</span>
+            <span className="font-medium text-zinc-700">⌘K</span>
           </button>
           <button
             onClick={shareSnapshot}
-            className="px-2.5 py-1 rounded-full text-[11px] text-white/50 hover:bg-white/[0.06] transition"
+            className="px-2.5 py-1 rounded-full text-[11px] text-zinc-500 hover:bg-zinc-100 transition"
           >
             Share
           </button>
           <button
             onClick={exportJson}
-            className="px-2.5 py-1 rounded-full text-[11px] text-white/50 hover:bg-white/[0.06] transition"
+            className="px-2.5 py-1 rounded-full text-[11px] text-zinc-500 hover:bg-zinc-100 transition"
           >
             Export
           </button>
@@ -339,14 +339,14 @@ export default function Home() {
             { label: "Projected", value: `${kpis.projected.toFixed(1)}%`, sub: "semester avg" },
           ].map((k) => (
             <div key={k.label} className="frost rounded-3xl p-4 relative overflow-hidden">
-              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-              <div className="text-[10px] uppercase tracking-[0.14em] text-white/35 mb-2">
+              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-zinc-200 to-transparent" />
+              <div className="text-[10px] uppercase tracking-[0.14em] text-zinc-400 mb-2">
                 {k.label}
               </div>
-              <div className="text-[28px] font-semibold tracking-[-0.04em] tabular-nums leading-none">
+              <div className="text-[28px] font-semibold tracking-[-0.04em] tabular-nums leading-none text-zinc-950">
                 {k.value}
               </div>
-              <div className="text-[11px] text-white/30 mt-1.5">{k.sub}</div>
+              <div className="text-[11px] text-zinc-400 mt-1.5">{k.sub}</div>
             </div>
           ))}
         </div>
@@ -356,12 +356,12 @@ export default function Home() {
           <div className="lg:col-span-4 space-y-4">
             <div className="frost rounded-3xl p-4">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[11px] uppercase tracking-[0.12em] text-white/35">
+                <span className="text-[11px] uppercase tracking-[0.12em] text-zinc-400">
                   Subjects
                 </span>
                 <button
                   onClick={addSubject}
-                  className="text-[11px] px-2.5 py-1 rounded-full bg-white/[0.06] text-white/60 hover:bg-white/[0.1] transition"
+                  className="text-[11px] px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-600 hover:bg-zinc-200 transition"
                 >
                   + Add
                 </button>
@@ -376,19 +376,19 @@ export default function Home() {
                       onClick={() => setActiveId(s.id)}
                       className={`w-full group flex items-center gap-2.5 px-3 py-2.5 rounded-2xl text-left transition ${
                         s.id === activeId
-                          ? "bg-white text-[#050506]"
-                          : "hover:bg-white/[0.04]"
+                          ? "bg-zinc-950 text-white"
+                          : "hover:bg-zinc-100"
                       }`}
                     >
                       <div className="flex-1 min-w-0">
                         <div className={`text-[13px] font-medium truncate ${
-                          s.id === activeId ? "text-[#050506]" : ""
+                          s.id === activeId ? "text-white" : "text-zinc-900"
                         }`}>
                           {s.name}
                         </div>
                         <div
                           className={`text-[10px] tabular-nums mt-0.5 ${
-                            s.id === activeId ? "text-[#050506]/60" : "text-white/30"
+                            s.id === activeId ? "text-white/60" : "text-zinc-400"
                           }`}
                         >
                           {s.attended}/{s.total}
@@ -397,7 +397,7 @@ export default function Home() {
                       </div>
                       <div
                         className={`text-[13px] font-semibold tabular-nums tracking-tight ${
-                          s.id === activeId ? "text-[#050506]" : "text-white/50"
+                          s.id === activeId ? "text-white" : "text-zinc-500"
                         }`}
                       >
                         {p === null ? "—" : `${p.toFixed(0)}%`}
@@ -408,7 +408,7 @@ export default function Home() {
                           renameSubject(s.id);
                         }}
                         className={`text-[10px] opacity-0 group-hover:opacity-60 cursor-pointer ${
-                          s.id === activeId ? "text-[#050506]" : "text-white"
+                          s.id === activeId ? "text-white" : "text-zinc-600"
                         }`}
                       >
                         ✎
@@ -419,7 +419,7 @@ export default function Home() {
                           deleteSubject(s.id);
                         }}
                         className={`text-[10px] opacity-0 group-hover:opacity-60 cursor-pointer ${
-                          s.id === activeId ? "text-[#050506]" : "text-white"
+                          s.id === activeId ? "text-white" : "text-zinc-600"
                         }`}
                       >
                         ×
@@ -432,7 +432,7 @@ export default function Home() {
 
             {/* Capsule chart */}
             <div className="frost rounded-3xl p-5">
-              <div className="text-[10px] uppercase tracking-[0.12em] text-white/35 mb-4">
+              <div className="text-[10px] uppercase tracking-[0.12em] text-zinc-400 mb-4">
                 Comparison
               </div>
               <svg width="100%" viewBox={`0 0 ${chartW} ${chartH + 28}`} className="overflow-visible">
@@ -441,7 +441,7 @@ export default function Home() {
                   y1={chartH - (75 / 100) * chartH}
                   x2={chartW}
                   y2={chartH - (75 / 100) * chartH}
-                  stroke="rgba(255,255,255,0.2)"
+                  stroke="#d4d4d8"
                   strokeDasharray="5 4"
                   strokeWidth={1}
                 />
@@ -450,32 +450,30 @@ export default function Home() {
                   const p = Math.min(100, r.current ?? 0);
                   const h = (p / 100) * chartH;
                   const x = 16 + i * (barW + gap);
-                  const active = s.id === activeId;
+                  const isActive = s.id === activeId;
                   return (
                     <g key={s.id}>
-                      {/* track */}
                       <rect
                         x={x}
                         y={0}
                         width={barW}
                         height={chartH}
                         rx={barW / 2}
-                        fill="rgba(255,255,255,0.04)"
+                        fill="#f4f4f5"
                       />
-                      {/* fill capsule */}
                       <rect
                         x={x}
                         y={chartH - h}
                         width={barW}
                         height={Math.max(barW, h)}
                         rx={barW / 2}
-                        fill={active ? "#fafafa" : "rgba(255,255,255,0.22)"}
+                        fill={isActive ? "#09090b" : "#a1a1aa"}
                       />
                       <text
                         x={x + barW / 2}
                         y={chartH - h - 8}
                         textAnchor="middle"
-                        fill={active ? "#fafafa" : "rgba(255,255,255,0.45)"}
+                        fill={isActive ? "#09090b" : "#71717a"}
                         fontSize={10}
                         fontWeight={600}
                       >
@@ -485,7 +483,7 @@ export default function Home() {
                         x={x + barW / 2}
                         y={chartH + 18}
                         textAnchor="middle"
-                        fill="rgba(255,255,255,0.3)"
+                        fill="#a1a1aa"
                         fontSize={9}
                       >
                         {s.name.slice(0, 4)}
@@ -501,19 +499,19 @@ export default function Home() {
           <div className="lg:col-span-8 frost rounded-3xl p-6 sm:p-8">
             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
               <div>
-                <div className="text-[10px] uppercase tracking-[0.14em] text-white/35 mb-1">
+                <div className="text-[10px] uppercase tracking-[0.14em] text-zinc-400 mb-1">
                   Active subject
                 </div>
-                <h2 className="text-xl font-semibold tracking-tight">{active.name}</h2>
-                <p className="text-[12px] text-white/35 mt-1">
+                <h2 className="text-xl font-semibold tracking-tight text-zinc-950">{active.name}</h2>
+                <p className="text-[12px] text-zinc-400 mt-1">
                   ×{active.weight} weight · target {active.target}%
                 </p>
               </div>
               <div className="sm:text-right">
-                <div className="text-[52px] sm:text-[64px] font-semibold tracking-[-0.04em] tabular-nums leading-none">
+                <div className="text-[52px] sm:text-[64px] font-semibold tracking-[-0.04em] tabular-nums leading-none text-zinc-950">
                   {pct === null ? "—" : `${pct.toFixed(1)}%`}
                 </div>
-                <p className="text-[12px] text-white/40 mt-2 max-w-[240px] sm:ml-auto">
+                <p className="text-[12px] text-zinc-500 mt-2 max-w-[240px] sm:ml-auto">
                   {result.message}
                 </p>
               </div>
@@ -521,17 +519,17 @@ export default function Home() {
 
             {/* Segmented threshold bar */}
             <div className="mb-8">
-              <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden relative">
+              <div className="h-1.5 rounded-full bg-zinc-100 overflow-hidden relative">
                 <div
-                  className="absolute inset-y-0 left-0 rounded-full bg-white transition-all duration-300"
+                  className="absolute inset-y-0 left-0 rounded-full bg-zinc-950 transition-all duration-300"
                   style={{ width: `${fillPct}%` }}
                 />
                 <div
-                  className="absolute top-1/2 -translate-y-1/2 w-0.5 h-3 bg-white/40"
+                  className="absolute top-1/2 -translate-y-1/2 w-0.5 h-3 bg-zinc-400"
                   style={{ left: `${active.target}%` }}
                 />
               </div>
-              <div className="flex justify-between mt-1.5 text-[10px] text-white/25 tabular-nums">
+              <div className="flex justify-between mt-1.5 text-[10px] text-zinc-400 tabular-nums">
                 <span>0%</span>
                 <span>Target {active.target}%</span>
                 <span>100%</span>
@@ -546,7 +544,7 @@ export default function Home() {
                 { key: "weight", label: "Weight", val: active.weight, min: 0.5 },
               ].map((f) => (
                 <div key={f.key}>
-                  <label className="block text-[10px] uppercase tracking-[0.1em] text-white/30 mb-1.5">
+                  <label className="block text-[10px] uppercase tracking-[0.1em] text-zinc-400 mb-1.5">
                     {f.label}
                   </label>
                   <input
@@ -563,7 +561,7 @@ export default function Home() {
                       if (f.key === "weight")
                         updateActive({ weight: Math.max(0.1, Math.min(5, n)) });
                     }}
-                    className="w-full px-3 py-2.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] text-sm focus:outline-none focus:border-white/20 transition"
+                    className="w-full px-3 py-2.5 rounded-2xl bg-zinc-50 border border-zinc-200 text-sm text-zinc-950 focus:outline-none focus:border-zinc-400 transition"
                   />
                 </div>
               ))}
@@ -575,7 +573,7 @@ export default function Home() {
                   updateActive({ attended: active.attended + 1, total: active.total + 1 });
                   showToast("+1 Attended");
                 }}
-                className="px-5 py-2.5 rounded-full bg-white text-[#050506] text-[13px] font-medium hover:bg-white/90 transition"
+                className="px-5 py-2.5 rounded-full bg-zinc-950 text-white text-[13px] font-medium hover:bg-zinc-800 transition"
               >
                 +1 Attended
               </button>
@@ -584,25 +582,25 @@ export default function Home() {
                   updateActive({ total: active.total + 1 });
                   showToast("+1 Bunked");
                 }}
-                className="px-5 py-2.5 rounded-full bg-white/[0.06] border border-white/[0.1] text-[13px] font-medium hover:bg-white/[0.1] transition"
+                className="px-5 py-2.5 rounded-full bg-zinc-100 border border-zinc-200 text-[13px] font-medium text-zinc-800 hover:bg-zinc-200 transition"
               >
                 +1 Bunked
               </button>
               <button
                 onClick={undo}
-                className="px-4 py-2.5 rounded-full text-[13px] text-white/40 hover:text-white/70 transition"
+                className="px-4 py-2.5 rounded-full text-[13px] text-zinc-400 hover:text-zinc-700 transition"
               >
                 Undo
               </button>
             </div>
 
-            <div className="border-t border-white/[0.06] pt-6">
-              <div className="text-[10px] uppercase tracking-[0.12em] text-white/30 mb-4">
+            <div className="border-t border-zinc-100 pt-6">
+              <div className="text-[10px] uppercase tracking-[0.12em] text-zinc-400 mb-4">
                 What-if
               </div>
               <div className="space-y-4">
                 <div className="flex items-center gap-4">
-                  <span className="text-[12px] text-white/40 w-14">Attend</span>
+                  <span className="text-[12px] text-zinc-500 w-14">Attend</span>
                   <input
                     type="range"
                     min={0}
@@ -611,12 +609,12 @@ export default function Home() {
                     onChange={(e) => setSimAttend(Number(e.target.value))}
                     className="flex-1"
                   />
-                  <span className="text-[12px] tabular-nums w-5 text-right text-white/50">
+                  <span className="text-[12px] tabular-nums w-5 text-right text-zinc-500">
                     {simAttend}
                   </span>
                 </div>
                 <div className="flex items-center gap-4">
-                  <span className="text-[12px] text-white/40 w-14">Bunk</span>
+                  <span className="text-[12px] text-zinc-500 w-14">Bunk</span>
                   <input
                     type="range"
                     min={0}
@@ -625,13 +623,13 @@ export default function Home() {
                     onChange={(e) => setSimBunk(Number(e.target.value))}
                     className="flex-1"
                   />
-                  <span className="text-[12px] tabular-nums w-5 text-right text-white/50">
+                  <span className="text-[12px] tabular-nums w-5 text-right text-zinc-500">
                     {simBunk}
                   </span>
                 </div>
               </div>
               {simResult && (
-                <p className="mt-4 text-[13px] text-white/45">
+                <p className="mt-4 text-[13px] text-zinc-500">
                   After →{" "}
                   {simResult.current === null ? "—" : `${simResult.current.toFixed(1)}%`} ·{" "}
                   {simResult.message}
@@ -639,10 +637,10 @@ export default function Home() {
               )}
             </div>
 
-            <div className="flex gap-2 mt-8 pt-4 border-t border-white/[0.06]">
+            <div className="flex gap-2 mt-8 pt-4 border-t border-zinc-100">
               <button
                 onClick={importJson}
-                className="flex-1 py-2 rounded-full text-[11px] text-white/35 hover:text-white/60 transition"
+                className="flex-1 py-2 rounded-full text-[11px] text-zinc-400 hover:text-zinc-700 transition"
               >
                 Import
               </button>
@@ -651,7 +649,7 @@ export default function Home() {
                   if (confirm("Reset this subject?"))
                     updateActive({ attended: 0, total: 0, target: 75, weight: 1 });
                 }}
-                className="flex-1 py-2 rounded-full text-[11px] text-white/35 hover:text-white/60 transition"
+                className="flex-1 py-2 rounded-full text-[11px] text-zinc-400 hover:text-zinc-700 transition"
               >
                 Reset
               </button>
@@ -659,14 +657,14 @@ export default function Home() {
           </div>
         </div>
 
-        <p className="mt-12 text-center text-[11px] text-white/20 tracking-wide">
+        <p className="mt-12 text-center text-[11px] text-zinc-300 tracking-wide">
           Local-first · zero backend · MIT
         </p>
       </main>
 
       {paletteOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-start justify-center pt-[18vh] px-4"
+          className="fixed inset-0 z-50 bg-black/20 backdrop-blur-sm flex items-start justify-center pt-[18vh] px-4"
           onClick={() => setPaletteOpen(false)}
         >
           <div
@@ -678,17 +676,17 @@ export default function Home() {
               value={paletteQuery}
               onChange={(e) => setPaletteQuery(e.target.value)}
               placeholder="Type a command…"
-              className="w-full px-5 py-4 bg-transparent border-b border-white/[0.06] text-sm focus:outline-none placeholder:text-white/25"
+              className="w-full px-5 py-4 bg-transparent border-b border-zinc-100 text-sm text-zinc-950 focus:outline-none placeholder:text-zinc-400"
             />
             <div className="max-h-64 overflow-y-auto py-2">
               {paletteItems.length === 0 && (
-                <div className="px-5 py-3 text-sm text-white/30">No matches</div>
+                <div className="px-5 py-3 text-sm text-zinc-400">No matches</div>
               )}
               {paletteItems.map((item) => (
                 <button
                   key={item.id}
                   onClick={item.action}
-                  className="w-full text-left px-5 py-2.5 text-sm text-white/70 hover:bg-white/[0.05] transition"
+                  className="w-full text-left px-5 py-2.5 text-sm text-zinc-700 hover:bg-zinc-50 transition"
                 >
                   {item.label}
                 </button>
@@ -699,7 +697,7 @@ export default function Home() {
       )}
 
       {toast && (
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 frost-strong px-5 py-2.5 rounded-full text-[13px] shadow-xl">
+        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 frost-strong px-5 py-2.5 rounded-full text-[13px] text-zinc-900 shadow-xl">
           {toast}
         </div>
       )}
