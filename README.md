@@ -5,45 +5,67 @@
 Every college student does the mental math: *“If I skip tomorrow, do I drop below 75%?”*  
 BunkCalc answers it instantly.
 
+## Stack
+
+- Next.js 15 (App Router) + TypeScript
+- Tailwind CSS (strict monochrome dark)
+- Pure attendance engine with epsilon guards
+- Zod-ready schema validation path
+- Vercel-first deployment
+
 ## Live Demo
 
-Once GitHub Pages is enabled:  
-**https://lakshyakurup.github.io/bunkcalc/**
-
-(Go to repo → Settings → Pages → Source: Deploy from branch → `main` / root)
+After Vercel import: `https://bunkcalc.vercel.app` (or your project URL)
 
 ## Features
 
-- Clean monochrome dark UI
-- Multi-subject tabs (add / switch instantly)
-- +1 Attended / +1 Bunked quick actions
-- Exact “how many can I skip” or “how many must I attend” calculation
-- What-if simulator (slide future attend / bunk)
-- localStorage persistence + JSON export/import
-- 100% client-side — nothing leaves your browser
+- Multi-subject workspace (add / switch)
+- +1 Attended / +1 Bunked
+- Exact skip / recovery math (100% target safe)
+- What-if trajectory simulator
+- Schema-versioned localStorage + JSON export/import with sanitization
+- `/api/health` endpoint
+- Strict CSP + security headers
 
 ## The Math
 
-Let $A$ = classes attended, $T$ = total classes held, $p = \text{target}/100$
+```ts
+current = (A / T) * 100
+safeSkips = floor(A / p - T)          // when current ≥ target
+need     = ceil((p*T - A) / (1 - p))  // when current < target
+```
 
-**Current attendance**  
-$$\frac{A}{T} \times 100$$
+Guards: `T = 0`, `A > T`, `P = 100` (no division by zero), NaN/Infinity, float epsilon.
 
-**Safe skips** (when already ≥ target)  
-$$S = \left\lfloor \frac{A}{p} - T \right\rfloor$$
+## Local Development
 
-**Classes needed straight** (when below target)  
-$$N = \left\lceil \frac{pT - A}{1 - p} \right\rceil$$
+```bash
+npm install
+npm run dev          # http://localhost:3000
+npm test             # unit tests (Node test runner)
+npm run typecheck
+npm run build
+```
 
-Edge cases handled:
-- $T = 0$
-- $A > T$ (validation)
-- Target = 100% (no division by zero)
+## CI
+
+Every PR / push to `main` runs:
+
+1. `tsc --noEmit`
+2. `npm test`
+3. Security hygiene scan (blocks `dangerouslySetInnerHTML`, `eval`, etc.)
+4. `next build`
+
+## Manual Steps (one-time)
+
+1. Import the repo into **Vercel** → Framework Preset: Next.js → Deploy
+2. (Optional) Set custom domain
+3. Old vanilla files (`index.html`, `math.js`, `test/`) can be deleted after you confirm the Next.js version is live
 
 ## Privacy
 
-All data lives in `localStorage`. No accounts, no analytics, no network calls.
+All student data stays in the browser (`localStorage`). No accounts, no analytics, no required secrets.
 
 ## License
 
-MIT
+MIT © 2027 Lakshya Kurup
