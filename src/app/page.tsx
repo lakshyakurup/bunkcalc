@@ -49,7 +49,6 @@ function loadState(): AppState {
     return { version: 2, subjects: DEFAULT_SUBJECTS };
   }
   try {
-    // URL hash takes priority
     const hash = window.location.hash.slice(1);
     if (hash.startsWith("s=")) {
       const decoded = JSON.parse(atob(hash.slice(2)));
@@ -77,11 +76,9 @@ export default function Home() {
   const [paletteQuery, setPaletteQuery] = useState("");
   const [toast, setToast] = useState<string | null>(null);
   const history = useRef<AppState[]>([]);
-  const future = useRef<AppState[]>([]);
 
   const pushHistory = useCallback((prev: AppState) => {
     history.current = [...history.current.slice(-29), structuredClone(prev)];
-    future.current = [];
   }, []);
 
   const showToast = (msg: string) => {
@@ -101,7 +98,6 @@ export default function Home() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [state, hydrated]);
 
-  // Cmd+K
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
@@ -137,7 +133,6 @@ export default function Home() {
   const undo = () => {
     if (history.current.length === 0) return;
     const prev = history.current.pop()!;
-    future.current.push(structuredClone(state));
     setState(prev);
     showToast("Undone");
   };
@@ -158,14 +153,8 @@ export default function Home() {
         )
       : null;
 
-  const kpis = useMemo(
-    () => aggregateSubjects(state.subjects),
-    [state.subjects]
-  );
-  const safety = useMemo(
-    () => semesterSafetyIndex(state.subjects),
-    [state.subjects]
-  );
+  const kpis = useMemo(() => aggregateSubjects(state.subjects), [state.subjects]);
+  const safety = useMemo(() => semesterSafetyIndex(state.subjects), [state.subjects]);
 
   const addSubject = () => {
     const name = prompt("Subject name");
@@ -173,14 +162,7 @@ export default function Home() {
     const id = "s" + Date.now();
     setSubjects((subs) => [
       ...subs,
-      {
-        id,
-        name: name.trim().slice(0, 48),
-        attended: 0,
-        total: 0,
-        target: 75,
-        weight: 1,
-      },
+      { id, name: name.trim().slice(0, 48), attended: 0, total: 0, target: 75, weight: 1 },
     ]);
     setActiveId(id);
     showToast(`Added ${name.trim()}`);
@@ -192,9 +174,7 @@ export default function Home() {
       return;
     }
     setSubjects((subs) => subs.filter((s) => s.id !== id));
-    if (activeId === id) {
-      setActiveId(state.subjects.find((s) => s.id !== id)?.id ?? "");
-    }
+    if (activeId === id) setActiveId(state.subjects.find((s) => s.id !== id)?.id ?? "");
     showToast("Subject removed");
   };
 
@@ -204,9 +184,7 @@ export default function Home() {
     const name = prompt("Rename subject", s.name);
     if (!name?.trim()) return;
     setSubjects((subs) =>
-      subs.map((x) =>
-        x.id === id ? { ...x, name: name.trim().slice(0, 48) } : x
-      )
+      subs.map((x) => (x.id === id ? { ...x, name: name.trim().slice(0, 48) } : x))
     );
   };
 
@@ -218,9 +196,7 @@ export default function Home() {
   };
 
   const exportJson = () => {
-    const blob = new Blob([JSON.stringify(state, null, 2)], {
-      type: "application/json",
-    });
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "bunkcalc-backup.json";
@@ -245,23 +221,22 @@ export default function Home() {
         });
         setActiveId(subjects[0].id);
         showToast("Imported");
-      } catch (e: any) {
+      } catch {
         showToast("Import failed");
       }
     };
     input.click();
   };
 
-  // Simple SVG bar chart
-  const maxPct = 100;
-  const chartW = 320;
-  const chartH = 120;
-  const barW = Math.max(12, (chartW - 20) / Math.max(1, state.subjects.length) - 8);
+  const chartH = 140;
+  const chartW = 360;
+  const gap = 14;
+  const barW = Math.max(28, (chartW - 40) / Math.max(1, state.subjects.length) - gap);
 
   if (!hydrated) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-muted text-sm">
-        Loading telemetry…
+      <div className="min-h-screen ambient flex items-center justify-center text-white/40 text-sm tracking-wide">
+        Loading…
       </div>
     );
   }
@@ -277,19 +252,16 @@ export default function Home() {
     })),
     {
       id: "attend",
-      label: "+1 Attended (active)",
+      label: "+1 Attended",
       action: () => {
-        updateActive({
-          attended: active.attended + 1,
-          total: active.total + 1,
-        });
+        updateActive({ attended: active.attended + 1, total: active.total + 1 });
         setPaletteOpen(false);
         showToast("+1 Attended");
       },
     },
     {
       id: "bunk",
-      label: "+1 Bunked (active)",
+      label: "+1 Bunked",
       action: () => {
         updateActive({ total: active.total + 1 });
         setPaletteOpen(false);
@@ -314,184 +286,206 @@ export default function Home() {
     },
     {
       id: "undo",
-      label: "Undo last change",
+      label: "Undo",
       action: () => {
         undo();
         setPaletteOpen(false);
       },
     },
-  ].filter((i) =>
-    i.label.toLowerCase().includes(paletteQuery.toLowerCase())
-  );
+  ].filter((i) => i.label.toLowerCase().includes(paletteQuery.toLowerCase()));
+
+  const pct = result.current;
+  const fillPct = pct === null ? 0 : Math.min(100, pct);
 
   return (
-    <div className="min-h-screen grid-bg">
-      {/* Top nav */}
-      <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur-md">
-        <div className="mx-auto max-w-6xl px-4 h-14 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span className="font-semibold tracking-tight text-fg">BunkCalc</span>
-            <span className="hidden sm:inline text-[11px] text-muted border border-line rounded-full px-2 py-0.5">
-              Academic Telemetry
-            </span>
+    <div className="min-h-screen ambient">
+      {/* Floating pill nav */}
+      <div className="sticky top-0 z-40 flex justify-center pt-4 px-4">
+        <nav className="frost-strong rounded-full px-2 py-1.5 flex items-center gap-1 shadow-[0_8px_40px_rgba(0,0,0,0.45)]">
+          <span className="px-3 text-[13px] font-semibold tracking-tight">BunkCalc</span>
+          <div className="h-4 w-px bg-white/10" />
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] text-[11px]">
+            <span className="text-white/40">Safety</span>
+            <span className="font-medium tabular-nums tracking-tight">{safety}</span>
           </div>
+          <button
+            onClick={() => setPaletteOpen(true)}
+            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] text-white/50 hover:bg-white/[0.06] transition"
+          >
+            <span className="font-medium text-white/70">⌘K</span>
+          </button>
+          <button
+            onClick={shareSnapshot}
+            className="px-2.5 py-1 rounded-full text-[11px] text-white/50 hover:bg-white/[0.06] transition"
+          >
+            Share
+          </button>
+          <button
+            onClick={exportJson}
+            className="px-2.5 py-1 rounded-full text-[11px] text-white/50 hover:bg-white/[0.06] transition"
+          >
+            Export
+          </button>
+        </nav>
+      </div>
 
-          <div className="flex items-center gap-2">
-            <div className="hidden sm:flex items-center gap-1.5 border border-line rounded-full px-2.5 py-1 text-xs">
-              <span className="text-muted">Safety</span>
-              <span className="font-medium tabular-nums">{safety}</span>
-            </div>
-            <button
-              onClick={() => setPaletteOpen(true)}
-              className="hidden sm:flex items-center gap-2 border border-line rounded-lg px-2.5 py-1.5 text-xs text-muted hover:border-zinc-600"
-            >
-              <span>⌘K</span>
-              <span className="text-zinc-600">Command</span>
-            </button>
-            <button
-              onClick={shareSnapshot}
-              className="border border-line rounded-lg px-2.5 py-1.5 text-xs text-muted hover:border-zinc-600"
-            >
-              Share
-            </button>
-            <button
-              onClick={exportJson}
-              className="border border-line rounded-lg px-2.5 py-1.5 text-xs text-muted hover:border-zinc-600"
-            >
-              Export
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-6xl px-4 py-6 pb-20">
-        {/* KPI row */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+      <main className="mx-auto max-w-5xl px-4 pt-8 pb-24">
+        {/* KPI tiles */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
           {[
-            { label: "Overall Attendance", value: `${kpis.overall.toFixed(1)}%` },
-            { label: "Safe Bunks Left", value: String(kpis.totalSafeBunks) },
-            { label: "Subjects at Risk", value: String(kpis.atRisk) },
-            { label: "Projected Avg", value: `${kpis.projected.toFixed(1)}%` },
+            { label: "Overall", value: `${kpis.overall.toFixed(1)}%`, sub: "across subjects" },
+            { label: "Safe bunks", value: String(kpis.totalSafeBunks), sub: "remaining" },
+            { label: "At risk", value: String(kpis.atRisk), sub: "subjects" },
+            { label: "Projected", value: `${kpis.projected.toFixed(1)}%`, sub: "semester avg" },
           ].map((k) => (
-            <div
-              key={k.label}
-              className="border border-line bg-card rounded-xl p-4"
-            >
-              <div className="text-[11px] uppercase tracking-wider text-muted mb-1">
+            <div key={k.label} className="frost rounded-3xl p-4 relative overflow-hidden">
+              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+              <div className="text-[10px] uppercase tracking-[0.14em] text-white/35 mb-2">
                 {k.label}
               </div>
-              <div className="text-2xl font-semibold tracking-tight tabular-nums">
+              <div className="text-[28px] font-semibold tracking-[-0.04em] tabular-nums leading-none">
                 {k.value}
               </div>
+              <div className="text-[11px] text-white/30 mt-1.5">{k.sub}</div>
             </div>
           ))}
         </div>
 
-        <div className="grid lg:grid-cols-5 gap-4">
-          {/* Left: subject list + chart */}
-          <div className="lg:col-span-2 space-y-4">
-            <div className="border border-line bg-card rounded-xl p-4">
+        <div className="grid lg:grid-cols-12 gap-4">
+          {/* Subject rail */}
+          <div className="lg:col-span-4 space-y-4">
+            <div className="frost rounded-3xl p-4">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-sm font-medium">Subjects</span>
+                <span className="text-[11px] uppercase tracking-[0.12em] text-white/35">
+                  Subjects
+                </span>
                 <button
                   onClick={addSubject}
-                  className="text-xs border border-line rounded-md px-2 py-1 text-muted hover:border-zinc-600"
+                  className="text-[11px] px-2.5 py-1 rounded-full bg-white/[0.06] text-white/60 hover:bg-white/[0.1] transition"
                 >
                   + Add
                 </button>
               </div>
               <div className="space-y-1">
                 {state.subjects.map((s) => {
-                  const r = calcAttendance(
-                    s.attended * s.weight,
-                    s.total * s.weight,
-                    s.target
-                  );
-                  const pct = r.current;
+                  const r = calcAttendance(s.attended * s.weight, s.total * s.weight, s.target);
+                  const p = r.current;
                   return (
-                    <div
+                    <button
                       key={s.id}
                       onClick={() => setActiveId(s.id)}
-                      className={`group flex items-center gap-2 px-2.5 py-2 rounded-lg cursor-pointer border ${
+                      className={`w-full group flex items-center gap-2.5 px-3 py-2.5 rounded-2xl text-left transition ${
                         s.id === activeId
-                          ? "border-accent bg-zinc-900"
-                          : "border-transparent hover:bg-zinc-900/60"
+                          ? "bg-white text-[#050506]"
+                          : "hover:bg-white/[0.04]"
                       }`}
                     >
                       <div className="flex-1 min-w-0">
-                        <div className="text-sm truncate">{s.name}</div>
-                        <div className="text-[11px] text-muted tabular-nums">
+                        <div className={`text-[13px] font-medium truncate ${
+                          s.id === activeId ? "text-[#050506]" : ""
+                        }`}>
+                          {s.name}
+                        </div>
+                        <div
+                          className={`text-[10px] tabular-nums mt-0.5 ${
+                            s.id === activeId ? "text-[#050506]/60" : "text-white/30"
+                          }`}
+                        >
                           {s.attended}/{s.total}
-                          {s.weight !== 1 ? ` · ×${s.weight}` : ""}
+                          {s.weight !== 1 ? ` · ×${s.weight} LAB` : ""}
                         </div>
                       </div>
-                      <div className="text-sm tabular-nums text-muted">
-                        {pct === null ? "—" : `${pct.toFixed(0)}%`}
+                      <div
+                        className={`text-[13px] font-semibold tabular-nums tracking-tight ${
+                          s.id === activeId ? "text-[#050506]" : "text-white/50"
+                        }`}
+                      >
+                        {p === null ? "—" : `${p.toFixed(0)}%`}
                       </div>
-                      <button
+                      <span
                         onClick={(e) => {
                           e.stopPropagation();
                           renameSubject(s.id);
                         }}
-                        className="opacity-0 group-hover:opacity-100 text-[10px] text-muted"
+                        className={`text-[10px] opacity-0 group-hover:opacity-60 cursor-pointer ${
+                          s.id === activeId ? "text-[#050506]" : "text-white"
+                        }`}
                       >
                         ✎
-                      </button>
-                      <button
+                      </span>
+                      <span
                         onClick={(e) => {
                           e.stopPropagation();
                           deleteSubject(s.id);
                         }}
-                        className="opacity-0 group-hover:opacity-100 text-[10px] text-muted"
+                        className={`text-[10px] opacity-0 group-hover:opacity-60 cursor-pointer ${
+                          s.id === activeId ? "text-[#050506]" : "text-white"
+                        }`}
                       >
                         ×
-                      </button>
-                    </div>
+                      </span>
+                    </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Bar chart */}
-            <div className="border border-line bg-card rounded-xl p-4">
-              <div className="text-[11px] uppercase tracking-wider text-muted mb-3">
-                Subject comparison
+            {/* Capsule chart */}
+            <div className="frost rounded-3xl p-5">
+              <div className="text-[10px] uppercase tracking-[0.12em] text-white/35 mb-4">
+                Comparison
               </div>
-              <svg width="100%" viewBox={`0 0 ${chartW} ${chartH + 24}`} className="overflow-visible">
-                {/* 75% line */}
+              <svg width="100%" viewBox={`0 0 ${chartW} ${chartH + 28}`} className="overflow-visible">
                 <line
                   x1={0}
-                  y1={chartH - (75 / maxPct) * chartH}
+                  y1={chartH - (75 / 100) * chartH}
                   x2={chartW}
-                  y2={chartH - (75 / maxPct) * chartH}
-                  stroke="#52525b"
-                  strokeDasharray="4 3"
+                  y2={chartH - (75 / 100) * chartH}
+                  stroke="rgba(255,255,255,0.2)"
+                  strokeDasharray="5 4"
                   strokeWidth={1}
                 />
                 {state.subjects.map((s, i) => {
-                  const r = calcAttendance(
-                    s.attended * s.weight,
-                    s.total * s.weight,
-                    s.target
-                  );
-                  const pct = r.current ?? 0;
-                  const h = (Math.min(100, pct) / maxPct) * chartH;
-                  const x = 10 + i * (barW + 8);
+                  const r = calcAttendance(s.attended * s.weight, s.total * s.weight, s.target);
+                  const p = Math.min(100, r.current ?? 0);
+                  const h = (p / 100) * chartH;
+                  const x = 16 + i * (barW + gap);
+                  const active = s.id === activeId;
                   return (
                     <g key={s.id}>
+                      {/* track */}
+                      <rect
+                        x={x}
+                        y={0}
+                        width={barW}
+                        height={chartH}
+                        rx={barW / 2}
+                        fill="rgba(255,255,255,0.04)"
+                      />
+                      {/* fill capsule */}
                       <rect
                         x={x}
                         y={chartH - h}
                         width={barW}
-                        height={h}
-                        fill={s.id === activeId ? "#fafafa" : "#3f3f46"}
-                        rx={2}
+                        height={Math.max(barW, h)}
+                        rx={barW / 2}
+                        fill={active ? "#fafafa" : "rgba(255,255,255,0.22)"}
                       />
                       <text
                         x={x + barW / 2}
-                        y={chartH + 14}
+                        y={chartH - h - 8}
                         textAnchor="middle"
-                        fill="#71717a"
+                        fill={active ? "#fafafa" : "rgba(255,255,255,0.45)"}
+                        fontSize={10}
+                        fontWeight={600}
+                      >
+                        {p.toFixed(0)}
+                      </text>
+                      <text
+                        x={x + barW / 2}
+                        y={chartH + 18}
+                        textAnchor="middle"
+                        fill="rgba(255,255,255,0.3)"
                         fontSize={9}
                       >
                         {s.name.slice(0, 4)}
@@ -503,107 +497,85 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Right: active subject detail */}
-          <div className="lg:col-span-3 border border-line bg-card rounded-xl p-5">
-            <div className="flex items-start justify-between mb-4">
+          {/* Active stage */}
+          <div className="lg:col-span-8 frost rounded-3xl p-6 sm:p-8">
+            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
               <div>
-                <h2 className="text-lg font-semibold tracking-tight">
-                  {active.name}
-                </h2>
-                <p className="text-xs text-muted mt-0.5">
-                  Weight ×{active.weight} · Target {active.target}%
+                <div className="text-[10px] uppercase tracking-[0.14em] text-white/35 mb-1">
+                  Active subject
+                </div>
+                <h2 className="text-xl font-semibold tracking-tight">{active.name}</h2>
+                <p className="text-[12px] text-white/35 mt-1">
+                  ×{active.weight} weight · target {active.target}%
                 </p>
               </div>
-              <div className="text-right">
-                <div className="text-3xl font-semibold tracking-tight tabular-nums">
-                  {result.current === null
-                    ? "—"
-                    : `${result.current.toFixed(1)}%`}
+              <div className="sm:text-right">
+                <div className="text-[52px] sm:text-[64px] font-semibold tracking-[-0.04em] tabular-nums leading-none">
+                  {pct === null ? "—" : `${pct.toFixed(1)}%`}
                 </div>
-                <p className="text-xs text-muted mt-1 max-w-[200px]">
+                <p className="text-[12px] text-white/40 mt-2 max-w-[240px] sm:ml-auto">
                   {result.message}
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-              <div>
-                <label className="block text-[11px] text-muted mb-1">Attended</label>
-                <input
-                  type="number"
-                  min={0}
-                  value={active.attended}
-                  onChange={(e) =>
-                    updateActive({
-                      attended: Math.max(0, Number(e.target.value) || 0),
-                    })
-                  }
-                  className="w-full px-3 py-2 rounded-lg bg-bg border border-line text-sm focus:outline-none focus:border-zinc-600"
+            {/* Segmented threshold bar */}
+            <div className="mb-8">
+              <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden relative">
+                <div
+                  className="absolute inset-y-0 left-0 rounded-full bg-white transition-all duration-300"
+                  style={{ width: `${fillPct}%` }}
+                />
+                <div
+                  className="absolute top-1/2 -translate-y-1/2 w-0.5 h-3 bg-white/40"
+                  style={{ left: `${active.target}%` }}
                 />
               </div>
-              <div>
-                <label className="block text-[11px] text-muted mb-1">Total</label>
-                <input
-                  type="number"
-                  min={0}
-                  value={active.total}
-                  onChange={(e) =>
-                    updateActive({
-                      total: Math.max(0, Number(e.target.value) || 0),
-                    })
-                  }
-                  className="w-full px-3 py-2 rounded-lg bg-bg border border-line text-sm focus:outline-none focus:border-zinc-600"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] text-muted mb-1">Target %</label>
-                <input
-                  type="number"
-                  min={1}
-                  max={100}
-                  value={active.target}
-                  onChange={(e) =>
-                    updateActive({
-                      target: Math.min(
-                        100,
-                        Math.max(1, Number(e.target.value) || 75)
-                      ),
-                    })
-                  }
-                  className="w-full px-3 py-2 rounded-lg bg-bg border border-line text-sm focus:outline-none focus:border-zinc-600"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] text-muted mb-1">Weight</label>
-                <input
-                  type="number"
-                  min={0.5}
-                  max={5}
-                  step={0.5}
-                  value={active.weight}
-                  onChange={(e) =>
-                    updateActive({
-                      weight: Math.max(
-                        0.1,
-                        Math.min(5, Number(e.target.value) || 1)
-                      ),
-                    })
-                  }
-                  className="w-full px-3 py-2 rounded-lg bg-bg border border-line text-sm focus:outline-none focus:border-zinc-600"
-                />
+              <div className="flex justify-between mt-1.5 text-[10px] text-white/25 tabular-nums">
+                <span>0%</span>
+                <span>Target {active.target}%</span>
+                <span>100%</span>
               </div>
             </div>
 
-            <div className="flex gap-2 mb-5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+              {[
+                { key: "attended", label: "Attended", val: active.attended, min: 0 },
+                { key: "total", label: "Total", val: active.total, min: 0 },
+                { key: "target", label: "Target %", val: active.target, min: 1 },
+                { key: "weight", label: "Weight", val: active.weight, min: 0.5 },
+              ].map((f) => (
+                <div key={f.key}>
+                  <label className="block text-[10px] uppercase tracking-[0.1em] text-white/30 mb-1.5">
+                    {f.label}
+                  </label>
+                  <input
+                    type="number"
+                    min={f.min}
+                    step={f.key === "weight" ? 0.5 : 1}
+                    value={f.val}
+                    onChange={(e) => {
+                      const n = Number(e.target.value) || 0;
+                      if (f.key === "attended") updateActive({ attended: Math.max(0, n) });
+                      if (f.key === "total") updateActive({ total: Math.max(0, n) });
+                      if (f.key === "target")
+                        updateActive({ target: Math.min(100, Math.max(1, n)) });
+                      if (f.key === "weight")
+                        updateActive({ weight: Math.max(0.1, Math.min(5, n)) });
+                    }}
+                    className="w-full px-3 py-2.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] text-sm focus:outline-none focus:border-white/20 transition"
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap gap-2 mb-8">
               <button
                 onClick={() => {
-                  updateActive({
-                    attended: active.attended + 1,
-                    total: active.total + 1,
-                  });
+                  updateActive({ attended: active.attended + 1, total: active.total + 1 });
                   showToast("+1 Attended");
                 }}
-                className="flex-1 py-2.5 rounded-lg border border-line text-sm hover:border-zinc-600 transition"
+                className="px-5 py-2.5 rounded-full bg-white text-[#050506] text-[13px] font-medium hover:bg-white/90 transition"
               >
                 +1 Attended
               </button>
@@ -612,26 +584,25 @@ export default function Home() {
                   updateActive({ total: active.total + 1 });
                   showToast("+1 Bunked");
                 }}
-                className="flex-1 py-2.5 rounded-lg border border-line text-sm hover:border-zinc-600 transition"
+                className="px-5 py-2.5 rounded-full bg-white/[0.06] border border-white/[0.1] text-[13px] font-medium hover:bg-white/[0.1] transition"
               >
                 +1 Bunked
               </button>
               <button
                 onClick={undo}
-                className="px-3 py-2.5 rounded-lg border border-line text-sm text-muted hover:border-zinc-600"
+                className="px-4 py-2.5 rounded-full text-[13px] text-white/40 hover:text-white/70 transition"
               >
                 Undo
               </button>
             </div>
 
-            {/* Simulator */}
-            <div className="border-t border-line pt-4">
-              <div className="text-[11px] uppercase tracking-wider text-muted mb-3">
-                What-if trajectory
+            <div className="border-t border-white/[0.06] pt-6">
+              <div className="text-[10px] uppercase tracking-[0.12em] text-white/30 mb-4">
+                What-if
               </div>
-              <div className="space-y-3">
-                <div className="flex items-center gap-3">
-                  <span className="text-xs text-muted w-16">Attend</span>
+              <div className="space-y-4">
+                <div className="flex items-center gap-4">
+                  <span className="text-[12px] text-white/40 w-14">Attend</span>
                   <input
                     type="range"
                     min={0}
@@ -640,12 +611,12 @@ export default function Home() {
                     onChange={(e) => setSimAttend(Number(e.target.value))}
                     className="flex-1"
                   />
-                  <span className="text-xs tabular-nums w-5 text-right">
+                  <span className="text-[12px] tabular-nums w-5 text-right text-white/50">
                     {simAttend}
                   </span>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-xs text-muted w-16">Bunk</span>
+                <div className="flex items-center gap-4">
+                  <span className="text-[12px] text-white/40 w-14">Bunk</span>
                   <input
                     type="range"
                     min={0}
@@ -654,61 +625,52 @@ export default function Home() {
                     onChange={(e) => setSimBunk(Number(e.target.value))}
                     className="flex-1"
                   />
-                  <span className="text-xs tabular-nums w-5 text-right">
+                  <span className="text-[12px] tabular-nums w-5 text-right text-white/50">
                     {simBunk}
                   </span>
                 </div>
               </div>
               {simResult && (
-                <p className="mt-3 text-sm text-muted">
-                  After that →{" "}
-                  {simResult.current === null
-                    ? "—"
-                    : `${simResult.current.toFixed(1)}%`}{" "}
-                  · {simResult.message}
+                <p className="mt-4 text-[13px] text-white/45">
+                  After →{" "}
+                  {simResult.current === null ? "—" : `${simResult.current.toFixed(1)}%`} ·{" "}
+                  {simResult.message}
                 </p>
               )}
             </div>
 
-            <div className="flex gap-2 mt-5 pt-4 border-t border-line">
+            <div className="flex gap-2 mt-8 pt-4 border-t border-white/[0.06]">
               <button
                 onClick={importJson}
-                className="flex-1 py-2 rounded-lg border border-line text-xs text-muted hover:border-zinc-600"
+                className="flex-1 py-2 rounded-full text-[11px] text-white/35 hover:text-white/60 transition"
               >
-                Import JSON
+                Import
               </button>
               <button
                 onClick={() => {
-                  if (confirm("Reset this subject?")) {
-                    updateActive({
-                      attended: 0,
-                      total: 0,
-                      target: 75,
-                      weight: 1,
-                    });
-                  }
+                  if (confirm("Reset this subject?"))
+                    updateActive({ attended: 0, total: 0, target: 75, weight: 1 });
                 }}
-                className="flex-1 py-2 rounded-lg border border-line text-xs text-muted hover:border-zinc-600"
+                className="flex-1 py-2 rounded-full text-[11px] text-white/35 hover:text-white/60 transition"
               >
-                Reset Subject
+                Reset
               </button>
             </div>
           </div>
         </div>
 
-        <footer className="mt-10 text-center text-[11px] text-muted">
-          100% local · zero backend · data never leaves your browser · MIT
-        </footer>
+        <p className="mt-12 text-center text-[11px] text-white/20 tracking-wide">
+          Local-first · zero backend · MIT
+        </p>
       </main>
 
-      {/* Command palette */}
       {paletteOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/60 flex items-start justify-center pt-[15vh] px-4"
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-start justify-center pt-[18vh] px-4"
           onClick={() => setPaletteOpen(false)}
         >
           <div
-            className="w-full max-w-md border border-line bg-card rounded-xl shadow-2xl overflow-hidden"
+            className="w-full max-w-md frost-strong rounded-3xl overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <input
@@ -716,17 +678,17 @@ export default function Home() {
               value={paletteQuery}
               onChange={(e) => setPaletteQuery(e.target.value)}
               placeholder="Type a command…"
-              className="w-full px-4 py-3 bg-transparent border-b border-line text-sm focus:outline-none"
+              className="w-full px-5 py-4 bg-transparent border-b border-white/[0.06] text-sm focus:outline-none placeholder:text-white/25"
             />
-            <div className="max-h-64 overflow-y-auto py-1">
+            <div className="max-h-64 overflow-y-auto py-2">
               {paletteItems.length === 0 && (
-                <div className="px-4 py-3 text-sm text-muted">No matches</div>
+                <div className="px-5 py-3 text-sm text-white/30">No matches</div>
               )}
               {paletteItems.map((item) => (
                 <button
                   key={item.id}
                   onClick={item.action}
-                  className="w-full text-left px-4 py-2.5 text-sm hover:bg-zinc-900 transition"
+                  className="w-full text-left px-5 py-2.5 text-sm text-white/70 hover:bg-white/[0.05] transition"
                 >
                   {item.label}
                 </button>
@@ -736,9 +698,8 @@ export default function Home() {
         </div>
       )}
 
-      {/* Toast */}
       {toast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 border border-line bg-card px-4 py-2 rounded-lg text-sm shadow-lg">
+        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 frost-strong px-5 py-2.5 rounded-full text-[13px] shadow-xl">
           {toast}
         </div>
       )}
