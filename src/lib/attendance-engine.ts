@@ -12,20 +12,24 @@ export type AttendanceResult = {
   message: string;
 };
 
+export type SubjectInput = {
+  attended: number;
+  total: number;
+  target: number;
+  /** Multiplier for lab/practical weight (default 1) */
+  weight?: number;
+};
+
 const EPS = 1e-12;
 
 /**
- * Compute current % , safe skips, or recovery streak.
- * @param A classes attended (≥ 0)
- * @param T total classes held (≥ 0)
- * @param P target percentage (1–100)
+ * Compute current %, safe skips, or recovery streak.
  */
 export function calcAttendance(
   A: number,
   T: number,
   P: number = 75
 ): AttendanceResult {
-  // Coerce & clamp
   A = Math.max(0, Number.isFinite(A) ? A : 0);
   T = Math.max(0, Number.isFinite(T) ? T : 0);
   P = Math.min(100, Math.max(1, Number.isFinite(P) ? P : 75));
@@ -53,7 +57,6 @@ export function calcAttendance(
 
   const current = (A / T) * 100;
 
-  // 100 % target → avoid division by zero
   if (p >= 1 - EPS) {
     if (Math.abs(A - T) < EPS) {
       return {
@@ -98,6 +101,17 @@ export function calcAttendance(
   };
 }
 
+/** Weighted variant — weight multiplies both attended and total for credit calc */
+export function calcWeightedAttendance(
+  attended: number,
+  total: number,
+  target: number,
+  weight: number = 1
+): AttendanceResult {
+  const w = Math.max(0.1, Number.isFinite(weight) ? weight : 1);
+  return calcAttendance(attended * w, total * w, target);
+}
+
 /** Project attendance after future attend/bunk actions */
 export function simulate(
   A: number,
@@ -109,4 +123,48 @@ export function simulate(
   const a = Math.max(0, A + Math.max(0, extraAttend));
   const t = Math.max(0, T + Math.max(0, extraAttend) + Math.max(0, extraBunk));
   return calcAttendance(a, t, P);
+}
+
+/** Aggregate KPIs across subjects */
+export function aggregateSubjects(subjects: SubjectInput[]) {
+  let totalAttended = 0;
+  let totalHeld = 0;
+  let totalSafeBunks = 0;
+  let atRisk = 0;
+  let validCount = 0;
+  let weightedPctSum = 0;
+
+  for (const s of subjects) {
+    const w = Math.max(0.1, s.weight ?? 1);
+    const r = calcAttendance(s.attended * w, s.total * w, s.target);
+    if (r.status === "invalid" || r.status === "empty") continue;
+    validCount += 1;
+    totalAttended += s.attended * w;
+    totalHeld += s.total * w;
+    totalSafeBunks += r.canSkip;
+    if (r.status === "need") atRisk += 1;
+    if (r.current !== null) weightedPctSum += r.current;
+  }
+
+  const overall =
+    totalHeld > 0 ? (totalAttended / totalHeld) * 100 : 0;
+  const projected =
+    validCount > 0 ? weightedPctSum / validCount : 0;
+
+  return {
+    overall,
+    totalSafeBunks,
+    atRisk,
+    projected,
+    subjectCount: subjects.length,
+    validCount,
+  };
+}
+
+/** Safety index 0–100 for the semester badge */
+export function semesterSafetyIndex(subjects: SubjectInput[]): number {
+  if (subjects.length === 0) return 100;
+  const { overall, atRisk, subjectCount } = aggregateSubjects(subjects);
+  const riskPenalty = (atRisk / Math.max(1, subjectCount)) * 40;
+  return Math.max(0, Math.min(100, Math.round(overall - riskPenalty)));
 }
