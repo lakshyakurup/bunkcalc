@@ -15,10 +15,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-          cache: "npm"
 
       - name: Install
-        run: npm ci
+        run: npm install
 
       - name: Typecheck
         run: npx tsc --noEmit
@@ -29,7 +28,7 @@ jobs:
       - name: Security / hygiene scan
         run: |
           echo "Scanning for dangerous patterns..."
-          if grep -r --include="*.{ts,tsx,js,jsx}" -E "dangerouslySetInnerHTML|eval\(|new Function|innerHTML\s*=" src/; then
+          if grep -rE --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" "dangerouslySetInnerHTML|eval\(|new Function|innerHTML\s*=" src/; then
             echo "Blocked pattern found"
             exit 1
           fi
